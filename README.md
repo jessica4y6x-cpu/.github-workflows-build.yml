@@ -1,5 +1,7 @@
 name: apk-only
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -10,7 +12,6 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: bash gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: jarvis
-          path: app/build/outputs/apk/debug/app-debug.apk
+      - run: gh release create build-${{ github.run_number }} app/build/outputs/apk/debug/app-debug.apk --title Jarvis
+        env:
+          GH_TOKEN: ${{ github.token }}
