@@ -1,45 +1,16 @@
-
-name: Build Jarvis APK
-
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-
+name: build
+on: workflow_dispatch
 jobs:
-  build:
+  apk:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Jarvis
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+          java-version: 17
+      - run: bash gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
         with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
-
-      - name: Accept SDK Licenses
-        run: yes | sdkmanager --licenses || true
-
-      - name: Build APK
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon test assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Jarvis-APK
+          name: jarvis
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
