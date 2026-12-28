@@ -1,4 +1,4 @@
-name: build
+name: apk-only
 on: workflow_dispatch
 jobs:
   apk:
