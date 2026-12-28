@@ -12,10 +12,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout Jarvis
         uses: actions/checkout@v4
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,18 +24,20 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools'
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
-      - name: Install Android SDK Packages
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Accept SDK Licenses
+        run: yes | sdkmanager --licenses || true
 
-      - name: Build Jarvis APK
+      - name: Build APK
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon test assembleDebug
 
-      - name: Upload Jarvis APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Jarvis-APK
